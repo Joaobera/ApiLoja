@@ -1,0 +1,6 @@
+# Pastas de build e compilação do .NET
+bin/
+obj/
+
+# Configurações locais e segredos de ambiente
+appsettings.Development.json
