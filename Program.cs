@@ -1,5 +1,5 @@
+using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
-
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,7 +36,7 @@ app.MapGet("/api/produtos", async (AppDbContext db) =>
 
 });
 
-app.MapPost("/api/produtos", async (CriarProdutoDto dto, AppDbContext context) =>
+app.MapPost("/api/produtos", async (ProdutoDto dto, AppDbContext context) =>
 {
     var produto = new Produto { Nome = dto.Nome, Valor = dto.Valor };
 
@@ -48,5 +48,67 @@ app.MapPost("/api/produtos", async (CriarProdutoDto dto, AppDbContext context) =
 
 
 });
+
+app.MapPut("/api/produtos/{id}", async (int id, ProdutoDto dto, AppDbContext context) =>
+{
+    var produtoExistente = await context.Produtos.FirstOrDefaultAsync(p => p.Id == id);
+
+    if (produtoExistente is null)
+    {
+        return Results.NotFound();
+    }
+
+    produtoExistente.Nome = dto.Nome;
+    produtoExistente.Valor = dto.Valor;
+
+    await context.SaveChangesAsync();
+
+    return Results.NoContent();
+});
+
+app.MapDelete("/api/produtos/{id}", async (int id, AppDbContext context) =>
+{
+    var produto = await context.Produtos.FirstOrDefaultAsync(p => p.Id == id);
+
+    if (produto is null)
+    {
+        return Results.NotFound();
+    }
+
+    context.Produtos.Remove(produto);
+
+    await context.SaveChangesAsync();
+
+    return Results.NoContent();
+
+});
+
+app.MapPatch("/api/produtos/{id}", async (int id, PatchProdutoDto dto, AppDbContext context) =>
+{
+
+    var produtoExistente = await context.Produtos.FirstOrDefaultAsync(p => p.Id == id);
+
+    if (produtoExistente is null)
+    {
+        return Results.NotFound();
+    }
+
+    if (dto.Nome is not null)
+    {
+        produtoExistente.Nome = dto.Nome;
+    }
+
+    if(dto.Valor.HasValue)
+    {
+        produtoExistente.Valor = dto.Valor.Value;
+    }
+
+    await context.SaveChangesAsync();
+
+    return Results.NoContent();
+
+
+});
+
 
 app.Run();

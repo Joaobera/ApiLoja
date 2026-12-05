@@ -19,5 +19,7 @@ public class Produto
     public decimal Valor { get; set; }
 }
 
-public record CriarProdutoDto(string Nome, decimal Valor);
+public record PatchProdutoDto(string? Nome, decimal? Valor);
+public record ProdutoDto(string Nome, decimal Valor);
+
 
