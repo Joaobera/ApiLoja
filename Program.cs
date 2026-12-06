@@ -17,6 +17,21 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    try
+    {
+        var context = services.GetRequiredService<AppDbContext>();
+        context.Database.Migrate();
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Ocorreu um erro ao aplicar as migrações no banco de dados.");
+    }
+}
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
@@ -98,7 +113,7 @@ app.MapPatch("/api/produtos/{id}", async (int id, PatchProdutoDto dto, AppDbCont
         produtoExistente.Nome = dto.Nome;
     }
 
-    if(dto.Valor.HasValue)
+    if (dto.Valor.HasValue)
     {
         produtoExistente.Valor = dto.Valor.Value;
     }
